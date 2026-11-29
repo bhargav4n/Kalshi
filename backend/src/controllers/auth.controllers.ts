@@ -60,3 +60,9 @@ export async function addbalance (req: Request, res: Response)
     )
     res.status(statuscode.ok).json({ balance: user.balance });
 }
+
+export async function logout (req: Request, res: Response)
+{
+    res.clearCookie("auth-token");
+    res.status(statuscode.ok).json({ message: "Logged out" });
+}

@@ -1,5 +1,6 @@
 import express from "express";
 import authRoutes from "./routes/auth.routes"
+import userRoutes from "./routes/user.routes"
 import { errorhandler } from "./middleware/errorhandler";
 import cookieParser from "cookie-parser";
 import { statuscode } from "./utils/statuscode";
@@ -9,6 +10,7 @@ export const app = express();
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api/auth", authRoutes);
+app.use("/api/user", userRoutes);
 
 app.use((req, res) => {res.status(statuscode.not_found).json({ message: "Route not found" });});
 

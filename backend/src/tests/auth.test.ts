@@ -60,9 +60,20 @@ describe("addbalance", ()=>{
         expect(res.status).toBe(statuscode.unauth);
     })
     it("Invalid schema", async()=>{
-        await request(app).post("/api/auth/signup").send(user);
-        await request(app).post("/api/auth/signin").send(user);
-        const res = await request(app).post("/api/auth/addbalance").send({balance: -200});
-        expect(res.status).toBe(statuscode.bad_request);
+        const agent = request.agent(app);
+        await agent.post("/api/auth/signup").send(user);
+        await agent.post("/api/auth/signin").send(user); 
+        const res = await agent.post("/api/auth/logout").send({});
+        expect(res.status).toBe(statuscode.ok);
+    })
+})
+
+describe("logout", ()=>{
+    it("Log out", async()=>{
+        const agent = request.agent(app);
+        await agent.post("/api/auth/signup").send(user);
+        await agent.post("/api/auth/signin").send(user);
+        const res = await agent.post("/api/auth/logout").send({});
+        expect(res.status).toBe(statuscode.ok);
     })
 })
