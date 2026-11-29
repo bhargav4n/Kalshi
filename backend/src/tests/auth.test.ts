@@ -2,12 +2,13 @@ import { describe, it, expect, beforeEach, afterAll } from "bun:test";
 import { app } from "../app";
 import { prisma } from "../lib/db";
 import request from "supertest";
+import { statuscode } from "../utils/statuscode";
 
 const makeuser = () => (
 {
-    username: "bhargav1234",
+    username: "User1234",
     email : `b${Math.random()}${Date.now()}@gmail.com`,
-    password : "bhargav1234567"
+    password : "User1234567"
 })
 
 beforeEach(async ()=>{
@@ -18,15 +19,50 @@ afterAll(async ()=>{
     await prisma.$disconnect();
 })
 
-describe("POST /api/auth/signup", ()=> {
-    const user = makeuser();
-    it("create a new user", async ()=> {
-        const res = await request(app).post("/api/auth/signup").send(user);
-        expect(res.status).toBe(201);
+const user = makeuser();
+
+it("Invalid route", async()=>{
+    const res = await request(app).post("/api/auth/hello").send(user);
+    expect(res.status).toBe(statuscode.not_found);
+})
+
+describe("signup", ()=> {
+    it("Invalid schema", async()=>{
+        const res = await request(app).post("/api/auth/signup").send({...user, email:"bhargav"});
+        expect(res.status).toBe(statuscode.bad_request);
     })
-    it("checks if the username already exists", async ()=> {
+    it("Create new user", async()=> {
+        const res = await request(app).post("/api/auth/signup").send(user);
+        expect(res.status).toBe(statuscode.created);
+    })
+    it("Check if the username already exists", async()=> {
         await request(app).post("/api/auth/signup").send(user);
         const res = await request(app).post("/api/auth/signup").send(user);
-        expect(res.status).toBe(409);
+        expect(res.status).toBe(statuscode.conflict);
+    })
+})
+
+describe("signin", ()=>{
+    it("Invalid schema", async()=>{
+        const res = await request(app).post("/api/auth/signin").send({...user, email:"bhargav"});
+        expect(res.status).toBe(statuscode.bad_request);
+    })
+    it("Invalid password", async()=>{
+        await request(app).post("/api/auth/signup").send(user);
+        const res = await request(app).post("/api/auth/signin").send({...user, password : "1232323234"});
+        expect(res.status).toBe(statuscode.unauth);
+    })
+})
+
+describe("addbalance", ()=>{
+    it("Authorized endpoint", async()=>{
+        const res = await request(app).post("/api/auth/addbalance").send({balance: 200});
+        expect(res.status).toBe(statuscode.unauth);
+    })
+    it("Invalid schema", async()=>{
+        await request(app).post("/api/auth/signup").send(user);
+        await request(app).post("/api/auth/signin").send(user);
+        const res = await request(app).post("/api/auth/addbalance").send({balance: -200});
+        expect(res.status).toBe(statuscode.bad_request);
     })
 })

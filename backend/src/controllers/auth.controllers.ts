@@ -34,12 +34,29 @@ export async function signin ( req : Request, res : Response)
     // Compare the password
     const verifyhash = await Bun.password.verify(password, user.password);
     if(!verifyhash)
-        return res.status(statuscode.unauth).json({ message: "Invalid credentials" });
+        return res.status(statuscode.unauth).json({ message: "Wrong password" });
 
     // Generate a JWT token 
     const token = jwt.sign({id:user.id}, env.JWT_SECRET, {expiresIn: "1h"});
-    return res.status(statuscode.ok).json({
-        message : "Signin completed",
-        token : token
-    });
+
+    res.cookie("auth-token", token, 
+    {
+        httpOnly : true,
+        secure : false,
+        sameSite : "lax",
+        maxAge : 60*60*1000
+    })
+
+    res.status(statuscode.created).json({ message: "Signed-in" })
+}
+
+export async function addbalance (req: Request, res: Response) 
+{
+    const user = await prisma.user.update(
+        {
+            where: { id : req.userId },
+            data : { balance : {increment: req.body.balance} }
+        }
+    )
+    res.status(statuscode.ok).json({ balance: user.balance });
 }

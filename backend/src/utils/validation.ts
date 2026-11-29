@@ -13,3 +13,9 @@ export const signupSchema = signinSchema.extend(
         username : z.string().trim().min(2).max(20)
     }
 )
+
+export const balanceSchema = z.object(
+    {
+        balance : z.number().int().positive()
+    }
+)
