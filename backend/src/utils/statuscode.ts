@@ -6,5 +6,6 @@ export enum statuscode
     unauth = 401,
     not_found = 404,
     conflict = 409,
-    internal_server_error = 500
+    internal_server_error = 500,
+    forbidden = 403
 }

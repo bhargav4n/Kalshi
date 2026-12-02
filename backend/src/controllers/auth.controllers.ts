@@ -50,18 +50,6 @@ export async function signin ( req : Request, res : Response)
     res.status(statuscode.created).json({ message: "Signed-in" })
 }
 
-export async function balance (req: Request, res: Response) 
-{
-    const user = await prisma.user.update(
-        {
-            where: { id : req.userId },
-            data : { balance : {increment: req.body.balance} }
-        }
-    )
-
-    res.status(statuscode.ok).json({ balance: user.balance });
-}
-
 export async function logout (req: Request, res: Response)
 {
     res.clearCookie("auth-token");

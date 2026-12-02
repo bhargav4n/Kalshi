@@ -30,7 +30,6 @@ enum Resolution {
 }
 
 
-
 model User {
   id               String     @id @default(uuid())
   username         String     @unique
@@ -42,6 +41,7 @@ model User {
   createdAt        DateTime   @default(now()) @map("created_at")
 
   txLogs TxLog[]
+  events Event[]
 
   @@map("users")
 }
@@ -58,4 +58,34 @@ model TxLog {
   @@index([userId, createdAt])
 
   @@map("transactions")
+}
+
+model Event {
+  id               String     @id  @default(uuid())
+  creatorId        String     
+  title            String       
+  category         String     
+  endTime          DateTime
+  createdAt        DateTime   @default(now())
+
+  creator User @relation(fields: [creatorId], references: [id])
+
+  markets Market[]
+
+  @@map("events")
+}
+
+model Market {
+  id               String         @id   @default(uuid())
+  title            String
+  eventId          String
+  totalIssued      BigInt         @default(0)
+  status           Marketstatus   @default(OPEN)
+  resolution       Resolution?
+  createdAt        DateTime       @default(now())
+
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@index([eventId])
+  @@map("markets")
 }
