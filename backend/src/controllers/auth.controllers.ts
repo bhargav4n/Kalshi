@@ -50,7 +50,7 @@ export async function signin ( req : Request, res : Response)
     res.status(statuscode.created).json({ message: "Signed-in" })
 }
 
-export async function addbalance (req: Request, res: Response) 
+export async function balance (req: Request, res: Response) 
 {
     const user = await prisma.user.update(
         {
@@ -58,6 +58,7 @@ export async function addbalance (req: Request, res: Response)
             data : { balance : {increment: req.body.balance} }
         }
     )
+
     res.status(statuscode.ok).json({ balance: user.balance });
 }
 

@@ -14,8 +14,8 @@ export const signupSchema = signinSchema.extend(
     }
 )
 
-export const balanceSchema = z.object(
+export const onrampSchema = z.object(
     {
-        balance : z.number().int().positive()
+        balance : z.number().int().positive().max(1_000_000)
     }
 )

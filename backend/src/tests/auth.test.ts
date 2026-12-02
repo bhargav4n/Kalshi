@@ -56,7 +56,7 @@ describe("signin", ()=>{
 
 describe("addbalance", ()=>{
     it("Authorized endpoint", async()=>{
-        const res = await request(app).post("/api/auth/addbalance").send({balance: 200});
+        const res = await request(app).post("/api/user/onramp").send({balance: 200});
         expect(res.status).toBe(statuscode.unauth);
     })
     it("Invalid schema", async()=>{

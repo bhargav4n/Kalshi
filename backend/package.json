@@ -7,8 +7,9 @@
     "typecheck": "bun check",
     "dev": "bun --watch src/index.ts",
     "start": "bun src/index.ts",
-    "deploy:test": "dotenv -e .env.test -- prisma migrate deploy",
-    "db": "docker exec -it database sh -c 'psql -U $POSTGRES_USER -d ${POSTGRES_DB}'"
+    "deploy-test": "dotenv -e .env.test -- prisma migrate deploy",
+    "db": "docker exec -it database sh -c 'psql -U $POSTGRES_USER -d ${POSTGRES_DB}'",
+    "db-test": "docker exec -it test-database sh -c 'psql -U $POSTGRES_USER -d ${POSTGRES_DB}'"
   },
   "devDependencies": {
     "@types/bun": "latest",

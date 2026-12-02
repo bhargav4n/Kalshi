@@ -15,7 +15,7 @@ declare global
     {
         interface Request
         {
-            userId? : number
+            userId : string
         }
     }
 }

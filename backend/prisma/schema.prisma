@@ -7,13 +7,55 @@ datasource db {
   provider = "postgresql"
 }
 
+
+enum Role { 
+  USER 
+  ADMIN
+}
+enum TxType {
+  ONRAMP
+  SPLIT
+  MERGE
+  TRADE
+  CLAIM
+}
+enum Marketstatus {
+  OPEN 
+  CLOSED
+  RESOLVED
+}
+enum Resolution {
+  YES
+  NO
+}
+
+
+
 model User {
-  id               Int        @id @default(autoincrement())
+  id               String     @id @default(uuid())
   username         String     @unique
+  role             Role       @default(USER)
   password         String
   email            String     @unique
-  balance          Int        @default(0)
-  lockedBalance    Int        @default(0)
+  balance          BigInt     @default(0)
+  lockedBalance    BigInt     @default(0)
   createdAt        DateTime   @default(now()) @map("created_at")
+
+  txLogs TxLog[]
+
   @@map("users")
+}
+
+model TxLog {
+  id               String     @id  @default(uuid())
+  userId           String     
+  type             TxType
+  amount           BigInt
+  createdAt        DateTime   @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+
+  @@map("transactions")
 }

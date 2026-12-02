@@ -3,7 +3,6 @@ import { statuscode } from "../utils/statuscode";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
 import env from "../lib/env";
-import { prisma } from "../lib/db";
 
 export async function authmiddlware (req: Request, res: Response, next: NextFunction)
 {
