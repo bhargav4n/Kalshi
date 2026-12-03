@@ -3,7 +3,7 @@ import { authmiddlware } from "../middleware/authmiddleware";
 import { validate } from "../middleware/validate";
 import { eventSchema, marketSchema, resolveSchema } from "../utils/validation";
 import { adminmiddleware } from "../middleware/adminmiddlware";
-import { createEvent, createMarket, resolveMarket } from "../controllers/events.controllers";
+import { createEvent, createMarket, resolveMarket } from "../controllers/admin.controllers";
 const route = Router();
 
 route.post("/event", authmiddlware, adminmiddleware, validate(eventSchema), createEvent);

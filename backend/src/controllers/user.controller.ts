@@ -2,7 +2,7 @@ import { prisma } from "../lib/db";
 import type { Request, Response } from "express";
 import { statuscode } from "../utils/statuscode";
 
-export async function me(req: Request, res: Response)
+export async function profile(req: Request, res: Response)
 {
     const userId = req.userId;
     const userdetails = await prisma.user.findUnique({where : {id : userId}});
@@ -11,8 +11,8 @@ export async function me(req: Request, res: Response)
             Id : userdetails?.id,
             Name : userdetails?.username,
             Email : userdetails?.email,
-            Balance : Number(userdetails?.balance),
-            LockedBalance : Number(userdetails?.lockedBalance)
+            Balance : userdetails?.balance,
+            LockedBalance : userdetails?.lockedBalance
         }
     )
 }
@@ -40,7 +40,7 @@ export async function getbalance (req: Request, res: Response)
     const userdetails = await prisma.user.findFirst({
         where : {id : userId}
     })
-    res.status(statuscode.ok).json({balance : Number(userdetails?.balance)})
+    res.status(statuscode.ok).json({balance : userdetails?.balance})
 }
 
 export async function gettransaction (req : Request, res: Response)
