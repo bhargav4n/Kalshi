@@ -1,28 +1,8 @@
 import type { Request, Response } from "express";
+import type { CreateEventBody,  Createparams, CreateMarketBody, ResolveMarket} from "../types/admins.types";
 import { prisma } from "../lib/db";
 import { statuscode } from "../utils/statuscode";
-import { Marketstatus, Resolution } from "../generated/prisma/enums";
-
-type CreateEventBody = {
-  title: string;
-  category: string;
-  endTime: string;
-  markets: {
-    title: string;
-  }[];
-};
-
-type CreateMarketBody = {
-    title : string
-}
-
-type ResolveMarket = {
-    resolution : Resolution
-}
-
-type Createparams = {
-    Id : string
-}
+import { Marketstatus } from "../generated/prisma/enums";
 
 export async function createEvent(req: Request, res: Response)
 {

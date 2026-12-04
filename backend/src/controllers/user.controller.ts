@@ -30,7 +30,7 @@ export async function onramp (req: Request, res: Response)
             data: {userId , type : "ONRAMP", amount : amount}
         })
     ])
-    const balance : number = Number(userdetails.balance);
+    const balance  = userdetails.balance;
     res.status(statuscode.ok).json({balance});
 }
 
@@ -53,7 +53,20 @@ export async function gettransaction (req : Request, res: Response)
         userdetails.map((item)=>({
         transactionId : item.id,
         type : item.type,
-        amount : Number(item.amount),
+        amount : item.amount,
         createdAt : item.createdAt
     })))
+}
+
+export async function getstockBalance (req : Request, res : Response)
+{
+    const userId = req.userId;
+    const stockDetails= await prisma.stockBalance.findMany(
+        {
+            where : { userId : userId}
+        }
+    )
+    if((stockDetails.length === 0))
+        return res.status(statuscode.not_found).json(" No Records ");
+    return res.status(statuscode.ok).json(stockDetails);
 }

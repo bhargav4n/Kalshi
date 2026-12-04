@@ -33,3 +33,5 @@ export const eventSchema = marketSchema.extend(
 );
 
 export const resolveSchema = z.object({resolution : z.enum(["YES","NO"])});
+
+export const splitSchema = z.object({qty : z.number().int().positive()});

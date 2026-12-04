@@ -1,17 +1,16 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/db";
 import { statuscode } from "../utils/statuscode";
-
-type Createparams = {
-    Id : string
-}
+import type { Createparams } from "../types/admins.types";
 
 export async function getEvents (req : Request, res: Response)
 {
-    const eventdetails = await prisma.event.findMany({
+    const eventDetails = await prisma.event.findMany({
         include : {markets : true}}
     );
-    res.status(statuscode.ok).json({eventdetails});
+    if(!eventDetails)
+        return res.status(statuscode.not_found).json({message: "Event not found" });
+    res.status(statuscode.ok).json({eventDetails});
 }
 
 export async function getEventsbyId (
@@ -25,6 +24,8 @@ export async function getEventsbyId (
                 include : {markets : true}
             }
         )
+        if(!eventDetails)
+            return res.status(statuscode.not_found).json({message: "Event not found" });
         res.status(statuscode.ok).json(eventDetails);
     }
 
@@ -33,11 +34,13 @@ export async function getMarketbyId (
     res : Response)
     {
         const marketId = req.params.Id;
-        const marketdetails = await prisma.market.findUnique(
+        const marketDetails = await prisma.market.findUnique(
             {
                 where : { id : marketId },
                 select : { title: true, status : true, resolution : true}
             }
         )
-        res.status(statuscode.ok).json(marketdetails);
+        if(!marketDetails)
+            return res.status(statuscode.not_found).json({message: "Event not found" });
+        res.status(statuscode.ok).json(marketDetails);
     }

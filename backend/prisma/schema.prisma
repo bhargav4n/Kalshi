@@ -28,6 +28,10 @@ enum Resolution {
   YES
   NO
 }
+enum StockType {
+  YES
+  NO
+}
 
 
 model User {
@@ -42,6 +46,7 @@ model User {
 
   txLogs TxLog[]
   events Event[]
+  stockbalance  StockBalance[]
 
   @@map("users")
 }
@@ -86,6 +91,23 @@ model Market {
 
   event Event @relation(fields: [eventId], references: [id])
 
+  stockbalance StockBalance[]
+
   @@index([eventId])
   @@map("markets")
+}
+
+model StockBalance {
+  id               String         @id @default(uuid())
+  userId           String
+  marketId         String
+  type             StockType
+  qty              Int            @default(0)
+  locked           Int            @default(0)
+
+  user    User     @relation(fields: [userId], references: [id])
+  market  Market   @relation(fields: [marketId], references: [id])
+
+  @@unique([userId, marketId, type])
+  @@map("stockbalance")
 }

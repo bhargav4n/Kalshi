@@ -8,9 +8,12 @@ export function errorhandler (err : any, req : Request, res : Response, next: Ne
 
     if(err.message ==="invalid token")
         return res.status(statuscode.unauth).json({ message:"Invalid token"});
+    
+    if (err.code === "P2025")
+        return res.status(statuscode.not_found).json({ message: "Record not found" });
 
-    if(err.code==="P2025")
-        return res.status(statuscode.not_found).json({message:"Event doesn't exist"});
+    if (err.type === "entity.parse.failed")
+        return res.status(statuscode.bad_request).json({ message: "Invalid JSON body" });
 
     console.log(err);
     return res.status(statuscode.internal_server_error).json({ message: "Something went wrong, please try after sometime" });
