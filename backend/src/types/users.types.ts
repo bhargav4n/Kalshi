@@ -1,3 +1,3 @@
-export type CreateSplitBody= {
+export type CreateSplitMergeBody= {
     qty : number
 }

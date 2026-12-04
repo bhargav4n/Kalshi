@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { validate } from "../middleware/validate";
-import { onrampSchema, splitSchema } from "../utils/validation";
+import { onrampSchema, split_merge_Schema } from "../utils/validation";
 import { authmiddlware } from "../middleware/authmiddleware";
 import { getstockBalance, profile } from "../controllers/user.controller";
 import { getbalance, gettransaction, onramp } from "../controllers/user.controller";
 import { getEvents, getEventsbyId, getMarketbyId } from "../controllers/events.controllers";
-import { splitFn } from "../controllers/markets.controllers";
+import { mergeFn, splitFn } from "../controllers/markets.controllers";
 
 
 const router = Router();
@@ -23,6 +23,7 @@ router.get("/events/:Id", getEventsbyId);
 router.get("/markets/:Id", getMarketbyId);
 
 // split and merge 
-router.post("/markets/:Id/split", authmiddlware, validate(splitSchema), splitFn);
+router.post("/markets/:Id/split", authmiddlware, validate(split_merge_Schema), splitFn);
+router.post("/markets/:Id/merge", authmiddlware, validate(split_merge_Schema), mergeFn)
 
 export default router;
