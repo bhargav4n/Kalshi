@@ -32,6 +32,16 @@ enum StockType {
   YES
   NO
 }
+enum Side {
+  BUY 
+  SELL
+}
+enum Orderstatus {
+  OPEN
+  PARTIAL
+  FILLED 
+  CANCELLED
+}
 
 
 model User {
@@ -44,9 +54,12 @@ model User {
   lockedBalance    BigInt     @default(0)
   createdAt        DateTime   @default(now()) @map("created_at")
 
-  txLogs TxLog[]
-  events Event[]
-  stockbalance  StockBalance[]
+  txLogs           TxLog[]
+  events           Event[]
+  stockbalance     StockBalance[]
+  order            Order[]
+  buyFills         Fills[]    @relation("FillBuyer")
+  sellFills        Fills[]    @relation("FillSeller")
 
   @@map("users")
 }
@@ -91,7 +104,9 @@ model Market {
 
   event Event @relation(fields: [eventId], references: [id])
 
-  stockbalance StockBalance[]
+  stockbalance     StockBalance[]
+  order            Order[]
+  fills            Fills[]
 
   @@index([eventId])
   @@map("markets")
@@ -110,4 +125,52 @@ model StockBalance {
 
   @@unique([userId, marketId, type])
   @@map("stockbalance")
+}
+
+model Order {
+  id              String        @id @default(uuid())
+  userId          String        
+  marketId        String
+  side            Side          // Buy or Sell
+  stockType       StockType     // Yes or No
+  stockPrice      Int           // 1 to 99 cents
+  status          Orderstatus     
+  qty             Int
+  filledQty       Int           @default(0)
+  createdAt       DateTime      @default(now())
+
+  user            User          @relation(fields: [userId], references: [id])
+  market          Market        @relation(fields: [marketId], references: [id])
+  fillMaker       Fills[]       @relation("FillMaker")
+  fillTaker       Fills[]       @relation("FillTaker")
+
+  @@index([marketId, side, stockType, status, stockPrice, createdAt])
+  @@index([userId])
+
+  @@map("orders")
+}
+
+model Fills {
+  id             String         @id @default(uuid())
+  marketId       String
+  stockType      StockType
+  stockPrice     Int
+  qty            Int       
+  makerOrderId   String         
+  takerOrderId   String
+  buyerId        String
+  sellerId       String
+  createdAt      DateTime       @default(now())
+
+  market     Market @relation(fields: [marketId], references: [id])
+  buyer      User   @relation("FillBuyer",  fields: [buyerId],      references: [id])
+  seller     User   @relation("FillSeller", fields: [sellerId],     references: [id])
+  makerOrder Order  @relation("FillMaker",  fields: [makerOrderId], references: [id])
+  takerOrder Order  @relation("FillTaker",  fields: [takerOrderId], references: [id])
+
+  @@index([marketId, createdAt])
+  @@index([buyerId])
+  @@index([sellerId])
+
+  @@map("fills")
 }
