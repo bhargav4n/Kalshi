@@ -1,5 +1,5 @@
 // Setup the schema for Sign-up and Sign-in 
-import z from "zod";
+import z, { number } from "zod";
 
 export const signinSchema = z.object(
     {
@@ -35,3 +35,14 @@ export const eventSchema = marketSchema.extend(
 export const resolveSchema = z.object({resolution : z.enum(["YES","NO"])});
 
 export const split_merge_Schema = z.object({qty : z.number().int().positive()});
+
+
+export const orderSchema = z.object(
+    {
+        marketId : z.string().min(5),
+        qty : z.number().int().positive(),
+        stockType : z.enum(["YES","NO"]),
+        side : z.enum(["BUY","SELL"]),
+        price : z.number().int().min(1).max(99)
+    }
+)

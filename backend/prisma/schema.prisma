@@ -45,33 +45,33 @@ enum Orderstatus {
 
 
 model User {
-  id               String     @id @default(uuid())
-  username         String     @unique
-  role             Role       @default(USER)
+  id               String         @id @default(uuid())
+  username         String         @unique
+  role             Role           @default(USER)
   password         String
-  email            String     @unique
-  balance          BigInt     @default(0)
-  lockedBalance    BigInt     @default(0)
-  createdAt        DateTime   @default(now()) @map("created_at")
+  email            String         @unique
+  balance          BigInt         @default(0)
+  lockedBalance    BigInt         @default(0)
+  createdAt        DateTime       @default(now()) @map("created_at")
 
   txLogs           TxLog[]
   events           Event[]
   stockbalance     StockBalance[]
   order            Order[]
-  buyFills         Fills[]    @relation("FillBuyer")
-  sellFills        Fills[]    @relation("FillSeller")
+  buyFills         Fills[]        @relation("FillBuyer")
+  sellFills        Fills[]        @relation("FillSeller")
 
   @@map("users")
 }
 
 model TxLog {
-  id               String     @id  @default(uuid())
+  id               String         @id  @default(uuid())
   userId           String     
   type             TxType
   amount           BigInt
-  createdAt        DateTime   @default(now()) @map("created_at")
+  createdAt        DateTime       @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id])
+  user             User           @relation(fields: [userId], references: [id])
 
   @@index([userId, createdAt])
 
@@ -79,16 +79,16 @@ model TxLog {
 }
 
 model Event {
-  id               String     @id  @default(uuid())
+  id               String         @id  @default(uuid())
   creatorId        String     
   title            String       
   category         String     
   endTime          DateTime
-  createdAt        DateTime   @default(now())
+  createdAt        DateTime       @default(now())
 
-  creator User @relation(fields: [creatorId], references: [id])
+  creator          User           @relation(fields: [creatorId], references: [id])
 
-  markets Market[]
+  markets          Market[]
 
   @@map("events")
 }
@@ -102,7 +102,7 @@ model Market {
   resolution       Resolution?
   createdAt        DateTime       @default(now())
 
-  event Event @relation(fields: [eventId], references: [id])
+  event            Event          @relation(fields: [eventId], references: [id])
 
   stockbalance     StockBalance[]
   order            Order[]
@@ -120,29 +120,29 @@ model StockBalance {
   qty              Int            @default(0)
   locked           Int            @default(0)
 
-  user    User     @relation(fields: [userId], references: [id])
-  market  Market   @relation(fields: [marketId], references: [id])
+  user             User           @relation(fields: [userId], references: [id])
+  market           Market         @relation(fields: [marketId], references: [id])
 
   @@unique([userId, marketId, type])
   @@map("stockbalance")
 }
 
 model Order {
-  id              String        @id @default(uuid())
+  id              String          @id @default(uuid())
   userId          String        
   marketId        String
-  side            Side          // Buy or Sell
-  stockType       StockType     // Yes or No
-  stockPrice      Int           // 1 to 99 cents
+  side            Side            // Buy or Sell
+  stockType       StockType       // Yes or No
+  stockPrice      Int             // 1 to 99 cents
   status          Orderstatus     
   qty             Int
-  filledQty       Int           @default(0)
-  createdAt       DateTime      @default(now())
+  filledQty       Int             @default(0)
+  createdAt       DateTime        @default(now())
 
-  user            User          @relation(fields: [userId], references: [id])
-  market          Market        @relation(fields: [marketId], references: [id])
-  fillMaker       Fills[]       @relation("FillMaker")
-  fillTaker       Fills[]       @relation("FillTaker")
+  user            User            @relation(fields: [userId], references: [id])
+  market          Market          @relation(fields: [marketId], references: [id])
+  fillMaker       Fills[]         @relation("FillMaker")
+  fillTaker       Fills[]         @relation("FillTaker")
 
   @@index([marketId, side, stockType, status, stockPrice, createdAt])
   @@index([userId])
@@ -151,7 +151,7 @@ model Order {
 }
 
 model Fills {
-  id             String         @id @default(uuid())
+  id             String           @id @default(uuid())
   marketId       String
   stockType      StockType
   stockPrice     Int
@@ -160,13 +160,13 @@ model Fills {
   takerOrderId   String
   buyerId        String
   sellerId       String
-  createdAt      DateTime       @default(now())
+  createdAt      DateTime          @default(now())
 
-  market     Market @relation(fields: [marketId], references: [id])
-  buyer      User   @relation("FillBuyer",  fields: [buyerId],      references: [id])
-  seller     User   @relation("FillSeller", fields: [sellerId],     references: [id])
-  makerOrder Order  @relation("FillMaker",  fields: [makerOrderId], references: [id])
-  takerOrder Order  @relation("FillTaker",  fields: [takerOrderId], references: [id])
+  market         Market            @relation(fields: [marketId], references: [id])
+  buyer          User              @relation("FillBuyer",  fields: [buyerId],      references: [id])
+  seller         User              @relation("FillSeller", fields: [sellerId],     references: [id])
+  makerOrder     Order             @relation("FillMaker",  fields: [makerOrderId], references: [id])
+  takerOrder     Order             @relation("FillTaker",  fields: [takerOrderId], references: [id])
 
   @@index([marketId, createdAt])
   @@index([buyerId])
