@@ -7,6 +7,7 @@ import { getbalance, gettransaction, onramp } from "../controllers/user.controll
 import { getEvents, getEventsbyId, getMarketbyId } from "../controllers/events.controllers";
 import { mergeFn, splitFn } from "../controllers/markets.controllers";
 import { createOrder, deleteOrder, getOrders } from "../controllers/orders.controllers";
+import { getOrderbook } from "../controllers/orderbook.controllers";
 
 
 const router = Router();
@@ -31,5 +32,8 @@ router.post("/markets/:Id/merge", authmiddlware, validate(split_merge_Schema), m
 router.post("/orders", authmiddlware, validate(orderSchema), createOrder)
 router.delete("/orders/:Id", authmiddlware, deleteOrder)
 router.get("/orders", authmiddlware, getOrders)
+
+// orderBook 
+router.get("/market/:Id/orderbook", getOrderbook)
 
 export default router;
