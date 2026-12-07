@@ -1,8 +1,8 @@
 import { prisma } from "../lib/db";
-import type { CreateOrdersBody } from "../types/users.types";
 import { AppError } from "../utils/appError";
 import { statuscode } from "../utils/statuscode";
 import { matchOrder } from "./match.services";
+import type { CreateOrdersBody } from "../types/users.types";
 
 export async function placeOrder (userId : string, data : CreateOrdersBody )
 {
