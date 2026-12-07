@@ -6,6 +6,7 @@ import { matchOrder } from "./match.services";
 
 export async function placeOrder (userId : string, data : CreateOrdersBody )
 {
+    let fills ;
     const qty = data.qty;
     const price = data.price;
     const cost = qty * price;
@@ -17,22 +18,34 @@ export async function placeOrder (userId : string, data : CreateOrdersBody )
     if(marketDetails.status==="RESOLVED" || marketDetails.status==="CLOSED")
         throw new AppError("Market either Closed or Resolved", statuscode.bad_request)
     // Check balance 
-    const suffBalance = await prisma.$transaction(async (tx) => {
+    const TransactionLogic = await prisma.$transaction(async (tx) => {
         const userDetails = await tx.user.findFirst({ where : { id : userId }})
         if(!userDetails)
             throw new AppError ("User not found", statuscode.not_found);
-        console.log(userDetails);
-        if(userDetails.balance<cost)
-            throw new AppError("Insufficent balance", statuscode.bad_request);
-        // update the locked balance
-        await tx.user.update(
+        if(data.side === "BUY")
+        {
+            if(userDetails.balance<cost)
+                throw new AppError("Insufficent balance", statuscode.bad_request);
+            // update the locked balance
+            await tx.user.update(
             {
                 where : { id : userId },
                 data : { lockedBalance : { increment : cost }, balance : { decrement : cost} }
-            }
-        )
+            })
+        }
+        else
+        {
+            const stockBalanceResult = await tx.stockBalance.updateMany(
+                {
+                    where : { userId : userId, marketId : marketDetails.id, type : data.stockType, qty : { gte : data.qty}},
+                    data : { locked : { increment : data.qty }, qty : { decrement : data.qty }}
+                }
+            )
+            if(stockBalanceResult.count === 0)
+                throw new AppError ("Not enough shares", statuscode.bad_request);
+        }
         // Create an order 
-        const orderDetals = await tx.order.create(
+        let orderDetals = await tx.order.create(
             {
                 data : { 
                     userId : userId,
@@ -45,6 +58,7 @@ export async function placeOrder (userId : string, data : CreateOrdersBody )
                 }
             }
         )
-        const fills = await matchOrder(tx, orderDetals);
+        fills = await matchOrder(tx, orderDetals);
     })
+    return fills;
 }
