@@ -5,7 +5,7 @@ import { authmiddlware } from "../middleware/authmiddleware";
 import { getpositions, profile } from "../controllers/user.controller";
 import { getbalance, gettransaction, onramp } from "../controllers/user.controller";
 import { getEvents, getEventsbyId, getMarketbyId } from "../controllers/events.controllers";
-import { mergeFn, splitFn } from "../controllers/markets.controllers";
+import { claimFn, mergeFn, splitFn } from "../controllers/markets.controllers";
 import { createOrder, deleteOrder, getOrders } from "../controllers/orders.controllers";
 import { getOrderbook } from "../controllers/orderbook.controllers";
 
@@ -24,9 +24,10 @@ router.get("/events", getEvents);
 router.get("/events/:Id", getEventsbyId);
 router.get("/markets/:Id", getMarketbyId);
 
-// split and merge 
+// split, merge and claim 
 router.post("/markets/:Id/split", authmiddlware, validate(split_merge_Schema), splitFn);
 router.post("/markets/:Id/merge", authmiddlware, validate(split_merge_Schema), mergeFn)
+router.post("/markets/:Id/claim", authmiddlware, claimFn)
 
 // orders
 router.post("/orders", authmiddlware, validate(orderSchema), createOrder)
@@ -35,6 +36,5 @@ router.get("/orders", authmiddlware, getOrders)
 
 // orderBook 
 router.get("/market/:Id/orderbook", getOrderbook)
-
 
 export default router;

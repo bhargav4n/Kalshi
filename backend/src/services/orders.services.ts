@@ -10,7 +10,7 @@ export async function placeOrder (userId : string, data : CreateOrdersBody )
     const qty = data.qty;
     const price = data.price;
     const cost = qty * price;
-    const marketDetails = await prisma.market.findFirst({ where : { id : data.marketId, status : "OPEN" }})
+    const marketDetails = await prisma.market.findFirst({ where : { id : data.marketId }})
     // Marker not found
     if(!marketDetails)
         throw new AppError("Market not Found", statuscode.not_found)

@@ -76,4 +76,3 @@ export async function getpositions (req : Request, res : Response)
     }))
     res.status(statuscode.ok).json(newPositions);
 }
-

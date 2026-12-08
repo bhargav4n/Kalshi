@@ -3,6 +3,8 @@ import type { Createparams } from "../types/admins.types";
 import type { CreateSplitMergeBody } from "../types/users.types";
 import { prisma } from "../lib/db";
 import { statuscode } from "../utils/statuscode";
+import { StockType } from "../generated/prisma/enums";
+import { AppError } from "../utils/appError";
 
 export async function splitFn (
     req : Request<Createparams,{},CreateSplitMergeBody>, 
@@ -121,4 +123,69 @@ export async function mergeFn (
             )
         ])
         res.status(statuscode.ok).json({balance : userdetails.balance});
+    }
+
+export async function claimFn(
+    req : Request<Createparams>,
+    res : Response)
+    {
+        let finalData;
+        const marketId = req.params.Id;
+        const userId = req.userId;
+        const marketDetails = await prisma.market.findFirst({ where : { id : marketId, status : "RESOLVED" }});
+        if(!marketDetails)
+            return res.status(statuscode.not_found).json({message : "No market found"});
+        const resolution = marketDetails.resolution;
+        const winningType = resolution === "YES" ? StockType.YES : StockType.NO;
+        const loosingType = resolution === "NO" ? StockType.YES : StockType.NO;
+
+        try
+        {
+            finalData = await prisma.$transaction(async(tx)=>
+                {
+                    // find the winning row token
+                    const winningRow  = await tx.stockBalance.findUnique({
+                        where : { userId_marketId_type : { userId : userId, marketId : marketId, type : winningType }}
+                    });
+                    if(!winningRow || winningRow.qty === 0)
+                        throw new AppError ("Nothing to claim", statuscode.bad_request);
+
+                    // update the wining token to zero before the payout
+                    const result = await tx.stockBalance.updateMany({
+                        where : { userId : userId, marketId : marketId, type : winningType, qty : { gt : 0}},
+                        data : { qty : 0 }
+                    });
+                    if(result.count === 0)
+                        throw new AppError("Already claimed", statuscode.bad_request);
+
+                    // update the payout
+                    const balance = await tx.user.update({
+                        where : { id : userId },
+                        data : { balance : { increment : winningRow.qty * 100 }}
+                    });
+
+                    // zero the loosing row
+                    await tx.stockBalance.updateMany({
+                        where : { userId : userId, marketId : marketId, type : loosingType },
+                        data : { qty : 0}
+                    });
+
+                    // update the TxLog
+                    await tx.txLog.create({
+                        data : { userId : userId, type : "CLAIM", amount : winningRow.qty * 100}
+                    });
+
+                    return {
+                        payout : winningRow.qty*100,
+                        balance : balance.balance
+                    }
+                })
+            return res.status(statuscode.ok).json(finalData);
+        }
+        catch(err : any)
+        {
+            if(err instanceof AppError)
+                return res.status(err.statusCode).json({message : err.message});
+            return res.status(statuscode.internal_server_error).json({message : "Something went wrong"});
+        }
     }
