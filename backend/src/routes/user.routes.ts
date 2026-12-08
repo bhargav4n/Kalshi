@@ -2,7 +2,7 @@ import { Router } from "express";
 import { validate } from "../middleware/validate";
 import { onrampSchema, orderSchema, split_merge_Schema } from "../utils/validation";
 import { authmiddlware } from "../middleware/authmiddleware";
-import { getstockBalance, profile } from "../controllers/user.controller";
+import { getpositions, profile } from "../controllers/user.controller";
 import { getbalance, gettransaction, onramp } from "../controllers/user.controller";
 import { getEvents, getEventsbyId, getMarketbyId } from "../controllers/events.controllers";
 import { mergeFn, splitFn } from "../controllers/markets.controllers";
@@ -17,7 +17,7 @@ router.get("/profile", authmiddlware, profile);
 router.post("/onramp", authmiddlware, validate(onrampSchema), onramp);
 router.get("/transaction", authmiddlware, gettransaction);
 router.get("/balance", authmiddlware, getbalance);
-router.get("/stockbalance", authmiddlware, getstockBalance);
+router.get("/positions", authmiddlware, getpositions);
 
 // Events to all the users : works without authmiddleware
 router.get("/events", getEvents);
@@ -35,5 +35,6 @@ router.get("/orders", authmiddlware, getOrders)
 
 // orderBook 
 router.get("/market/:Id/orderbook", getOrderbook)
+
 
 export default router;

@@ -58,15 +58,22 @@ export async function gettransaction (req : Request, res: Response)
     })))
 }
 
-export async function getstockBalance (req : Request, res : Response)
+export async function getpositions (req : Request, res : Response)
 {
     const userId = req.userId;
-    const stockDetails= await prisma.stockBalance.findMany(
+    const positions = await prisma.stockBalance.findMany(
         {
-            where : { userId : userId}
+            where : { userId : userId},
+            include : { market : true}
         }
     )
-    if((stockDetails.length === 0))
-        return res.status(statuscode.not_found).json(" No Records ");
-    return res.status(statuscode.ok).json(stockDetails);
+    const newPositions = positions.map((item)=>({
+        marketId : item.market.id,
+        marketTitle : item.market.title,
+        type : item.type,
+        qty : item.qty,
+        lockedQty : item.locked
+    }))
+    res.status(statuscode.ok).json(newPositions);
 }
+

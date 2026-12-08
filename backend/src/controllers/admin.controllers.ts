@@ -3,6 +3,7 @@ import type { CreateEventBody,  Createparams, CreateMarketBody, ResolveMarket} f
 import { prisma } from "../lib/db";
 import { statuscode } from "../utils/statuscode";
 import { Marketstatus } from "../generated/prisma/enums";
+import { unlockFn } from "../services/resolve.service";
 
 export async function createEvent(req: Request, res: Response)
 {
@@ -48,9 +49,30 @@ export async function resolveMarket (
     res: Response){
         const marketId = req.params.Id;
         const resolution = req.body.resolution;
-        const resolvedmarket = await prisma.market.update({
-            where : {id : marketId},
-            data : {status : Marketstatus.CLOSED, resolution : resolution}
+        const marketDetails = await prisma.market.findFirst({where : { id : marketId }});
+        if(!marketDetails)
+            return res.status(statuscode.not_found).json({message :"Market not found"});
+        if(marketDetails.status === "RESOLVED")
+            return res.status(statuscode.bad_request).json({message :"Market already RESOLVED"});
+        await prisma.$transaction(async(tx)=>{
+            // change the resolution and status
+            await tx.market.update(
+                {
+                    where : { id : marketId },
+                    data : { resolution : resolution, status : "RESOLVED"}
+                }
+            )
+            // Unlock and cancel the orders related to the market
+            const orderDetails = await tx.order.findMany({
+                where : { 
+                    marketId : marketId,
+                    status : { in : ["OPEN", "PARTIAL"]}
+                 },
+            })
+            if(orderDetails.length===0)
+                return res.status(statuscode.not_found).json({message : "Makret resolved but no orders founds"});
+            for (const order of orderDetails)
+                await unlockFn(tx, order);
+            return res.status(statuscode.ok).json({message :"Market resolved"});
         })
-        res.status(statuscode.ok).json({resolution});
 }
