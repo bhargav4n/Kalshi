@@ -1,16 +1,18 @@
 // Setup the schema for Sign-up and Sign-in 
-import z, { number } from "zod";
+import z from "zod";
 
 export const signinSchema = z.object(
     {
-        email : z.email().toLowerCase(),
+        username : z.string().trim().min(2).max(20),
         password : z.string().min(8).max(15)
     }
 );
 
-export const signupSchema = signinSchema.extend(
+export const signupSchema = z.object(
     {
-        username : z.string().trim().min(2).max(20)
+        username : z.string().trim().min(2).max(20),
+        email : z.email().toLowerCase(),
+        password : z.string().min(8).max(15)
     }
 );
 

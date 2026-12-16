@@ -24,7 +24,7 @@ export async function signup(req : Request, res : Response)
 
 export async function signin ( req : Request, res : Response)
 {
-    const { username, password, email } = req.body;
+    const { username, password } = req.body;
     // Check if the user's email is present in the db
     const user = await prisma.user.findFirst({where:{username}});
 
