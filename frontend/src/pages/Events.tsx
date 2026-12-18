@@ -51,6 +51,7 @@ export const Events = () =>{
         })
     }
 
+
     return <div style={{display:"flex", justifyContent: "space-between"}}>
     <div style={{flex : 1,}}>
         <div style={{display:"flex", justifyContent:"space-between"}}>
@@ -69,13 +70,16 @@ export const Events = () =>{
                 </div>
             </div>
         </div>
+        <div>
         {
             event.map((item) => (
-                <div key={item.id} style={{
+                <div onClick={()=>naviagte(`/events/${item.id}`)} key={item.id} style={{
                         border: '1px solid #ccc',
+                        backgroundColor : "#E5E4E2",
                         borderRadius: '5px',
                         padding: '20px',
                         margin: '10px',
+                        cursor:"pointer",
                         boxShadow: '2px 2px 5px rgba(0, 0, 0, 0.1)',}}>
                     <p>Title : {item.title}</p>
                     <p>Category : {item.category}</p>
@@ -83,6 +87,7 @@ export const Events = () =>{
                 </div>
             ))
         }
+        </div>
     </div>
     <div style={{display:"flex",marginTop:30}}>
         <div style={{ marginRight:10}}>

@@ -17,3 +17,8 @@ export interface EventItem {
   markets: Market[];
   title: string;
 }
+
+export interface OrderDetails {
+    marketId : string,
+    markettitle : string
+}
